@@ -5,10 +5,15 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useEffect, useState } from 'react';
 import { getJSON, setJSON } from './src/storage/storage';
 import Terms from './src/screens/terms_screen';
+import * as SplashScreen from 'expo-splash-screen'
+
+SplashScreen.preventAutoHideAsync();
+SplashScreen.setOptions({duration: 400, fade: true});
 
 const TERMS_ACCEPTED_KEY = "quiz.termsAccepted";
 
 export default function App() {
+  SplashScreen.hideAsync();
 
   const [accepted, setAccepted] = useState<boolean | null>(null);
 

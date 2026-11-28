@@ -1,4 +1,6 @@
+import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { View, Text, StyleSheet } from "react-native"
+import { HomeStackParamList } from "../navigation/types";
 
 const ResultsScreen = () => {
     return(

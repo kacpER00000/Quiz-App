@@ -8,6 +8,7 @@ import { HomeStackParamList, RootDrawerParamList } from './types';
 import { createDrawerNavigator } from '@react-navigation/drawer';
 import ResultsScreen from '../screens/results_screen';
 import DrawerContent from './drawer_content';
+import ScoreScreen from '../screens/score_screen';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 const Drawer = createDrawerNavigator<RootDrawerParamList>();
@@ -17,6 +18,7 @@ function HomeStack() {
     <Stack.Navigator>
       <Stack.Screen name="Home" component={HomeScreen} options={{ title: 'Quiz' }} />
       <Stack.Screen name="Quiz" component={QuizScreen} options={{ title: 'Test' }} />
+      <Stack.Screen name="Score" component={ScoreScreen} options={{ title: 'Wynik' }}/>
     </Stack.Navigator>
   );
 }

@@ -4,6 +4,9 @@ import { StyleSheet, View, Text, Pressable, TextInput } from "react-native";
 import { findTest, TestSummary } from "../data/tests";
 import { useState } from "react";
 import { useNavigation } from "@react-navigation/native";
+import { Result } from "../data/results";
+import { format } from "date-fns";
+import { saveQuizResult} from "../storage/storage";
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Score'>;
 
@@ -20,6 +23,28 @@ const ScoreScreen = ({route}: Props) => {
                 <Text>Nie znaleziono testu.</Text>
             </View>
         );
+    }
+
+    const validate = async () => {
+        const isEmpty = nickname.trim().length === 0;
+        if(isEmpty){
+            setError(isEmpty);
+            return;
+        }
+        await saveResult();
+    }
+
+    const saveResult = async () => {
+        const result: Result = {
+            id: Math.floor(Math.random() * 1000).toString(),
+            nick: nickname,
+            score: score,
+            total: total,
+            type: test.name,
+            date: format(new Date(), 'yyyy-MM-dd')
+        };
+        await saveQuizResult(result);
+        navigation.replace('Home');
     }
     
     return(
@@ -42,7 +67,7 @@ const ScoreScreen = ({route}: Props) => {
                     Pole pseudonim nie może być puste
                 </Text>
             }
-            <Pressable style={styles.saveResult}>
+            <Pressable style={styles.saveResult} onPress={validate}>
                 <Text style={styles.saveResultText}>Zapisz wynik</Text>
             </Pressable>
             <Pressable onPress={() => navigation.replace('Home')}>

@@ -1,13 +1,42 @@
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { View, Text, StyleSheet } from "react-native"
-import { HomeStackParamList } from "../navigation/types";
+import { View, Text, StyleSheet, FlatList, RefreshControl } from "react-native"
+import { getAllQuizResults } from "../storage/storage";
+import { useEffect, useState } from "react";
+import { Result } from "../data/results";
+import ResultRow from "../components/result_row";
 
 const ResultsScreen = () => {
+    const [results, setResults] = useState<Result[]>([]);
+    const [refreshing, setRefreshing] = useState(false);
+
+    useEffect(() => {
+        getAllQuizResults().then(setResults);
+    }, []);
+
+    const refresh = async () => {
+        setRefreshing(prev => true);
+        try{
+            const newResults: Result[] = await getAllQuizResults();
+            setResults(prev => newResults);
+        } finally {
+            setRefreshing(false);
+        }
+    }
+
     return(
         <View style={styles.container}>
-            <Text>
-                Wyniki
-            </Text>
+            <FlatList
+                data={results}
+                keyExtractor={(item) => item.id}
+                refreshControl={
+                    <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
+                }
+                ListEmptyComponent={
+                    <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
+                        <Text>Nie ma jeszcze żadnych wyników.</Text>
+                    </View>
+                }
+                renderItem={({ item }) => <ResultRow result={item}/>}  
+            />
         </View>
     )
 }
@@ -15,8 +44,7 @@ const ResultsScreen = () => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        alignItems: 'center',
-        justifyContent: 'center'
+        padding: 20,
     }
 })
 

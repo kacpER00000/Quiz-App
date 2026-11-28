@@ -1,0 +1,53 @@
+import { View, Text, StyleSheet } from "react-native";
+import { Result } from "../data/results";
+
+type ResultRowProps = {
+    result: Result;
+}
+
+const ResultRow = ({result}: ResultRowProps) => {
+    return(
+        <View style={styles.card}>
+            <View style={styles.resultInfo}>
+                <Text style={styles.nameText}>
+                    {result.nick}
+                </Text>
+                <Text style={styles.testInfo}>
+                    {result.type} &middot; {result.date}
+                </Text>
+            </View>
+            <Text style={styles.score}>{result.score} / {result.total}</Text>
+        </View>
+    );
+}
+
+export default ResultRow;
+
+const styles = StyleSheet.create({
+    card: {
+        flex:1,
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        padding: 20,
+        marginBottom: 10,
+        backgroundColor: 'white',
+        borderRadius: 10
+    },
+    resultInfo: {
+        gap:3
+    },
+    nameText: {
+        fontSize: 20,
+        fontWeight: 'bold',
+        color: '#1E293B',
+    },
+    testInfo: {
+        fontSize: 10,
+        fontWeight: '400',
+    },
+    score: {
+        fontSize: 30,
+        fontWeight: 'bold',
+        color: '#1E293B',
+    },
+})

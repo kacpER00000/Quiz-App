@@ -33,23 +33,25 @@ const styles = StyleSheet.create({
     header: {
         fontSize: 30,
         color: '#0c1244',
-        fontWeight: 'bold',
+        fontFamily: 'ChangaOne_400Regular',
     },
     contentText: {
         fontSize: 17,
         color: '#3a3838',
         fontWeight: '400',
         lineHeight: 25,
+        fontFamily: 'Barlow_400Regular'
     },
     acceptButton: {
         backgroundColor: '#0c1244',
         alignItems: 'center',
         padding: 10,
-        borderRadius: 10
+        borderRadius: 10,
     },
     acceptText: {
         color: 'white',
-        fontWeight: 'bold'
+        fontWeight: 'bold',
+        fontFamily: 'Barlow_400Regular'
     }
 })
 

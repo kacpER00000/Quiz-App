@@ -38,16 +38,17 @@ const styles = StyleSheet.create({
     },
     nameText: {
         fontSize: 20,
-        fontWeight: 'bold',
         color: '#1E293B',
+        fontFamily: 'ChangaOne_400Regular',
     },
     testInfo: {
-        fontSize: 10,
-        fontWeight: '400',
+        fontSize: 12,
+        fontFamily: 'Barlow_400Regular'
     },
     score: {
         fontSize: 30,
         fontWeight: 'bold',
         color: '#1E293B',
+        fontFamily: 'Barlow_400Regular'
     },
 })

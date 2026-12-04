@@ -32,7 +32,7 @@ const ResultsScreen = () => {
                 }
                 ListEmptyComponent={
                     <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
-                        <Text>Nie ma jeszcze żadnych wyników.</Text>
+                        <Text style={{fontFamily: 'Barlow_400Regular'}}>Nie ma jeszcze żadnych wyników.</Text>
                     </View>
                 }
                 renderItem={({ item }) => <ResultRow result={item}/>}  

@@ -45,20 +45,22 @@ const styles = StyleSheet.create({
     testName: {
         fontSize: 20,
         color: '#0c1244',
-        fontWeight: 'bold'
+        fontFamily: 'ChangaOne_400Regular',
     },
     cardContent: {
         color:'#3a3838',
-        fontWeight: '400'
+        fontWeight: '400',
+        fontFamily: 'Barlow_400Regular'
     },
     resultsButton: {
         backgroundColor: '#0c1244',
         alignItems: 'center',
-        padding: 10
+        padding: 10,
+        fontFamily: 'Barlow_400Regular'
     },
     resultsText: {
         color: 'white',
-        fontWeight: 'bold'
+        fontFamily: 'Barlow_400Regular'
     }
 })
 

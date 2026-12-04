@@ -16,9 +16,40 @@ const Drawer = createDrawerNavigator<RootDrawerParamList>();
 function HomeStack() {
   return (
     <Stack.Navigator>
-      <Stack.Screen name="Home" component={HomeScreen} options={{ title: 'Quiz' }} />
-      <Stack.Screen name="Quiz" component={QuizScreen} options={{ title: 'Test' }} />
-      <Stack.Screen name="Score" component={ScoreScreen} options={{ title: 'Wynik' }}/>
+      <Stack.Screen 
+        name="Home" 
+        component={HomeScreen} 
+        options={{ 
+          title: 'Quiz', 
+          headerTitleStyle: {
+            fontFamily: 'ChangaOne_400Regular',
+            fontSize: 20,
+          }    
+        }} 
+      />
+      <Stack.Screen 
+        name="Quiz" 
+        component={QuizScreen} 
+        options={{ 
+          title: 'Test',
+          headerTitleStyle: {
+            fontFamily: 'ChangaOne_400Regular',
+            fontSize: 20,
+          }  
+        }}
+      />
+      <Stack.Screen 
+        name="Score" 
+        component={ScoreScreen} 
+        options={{
+          title: 'Wynik',
+          headerTitleStyle: {
+            fontFamily: 'ChangaOne_400Regular',
+            fontSize: 20,
+          }    
+        }}
+        
+        />
     </Stack.Navigator>
   );
 }
@@ -27,16 +58,45 @@ function HomeStack() {
 export default function RootNavigator() {
 return (
     <NavigationContainer>
-      <Drawer.Navigator drawerContent={(props) => <DrawerContent {...props} />}>
+      <Drawer.Navigator 
+        drawerContent={(props) => <DrawerContent {...props} />}
+        screenOptions={{
+          headerTitleStyle: {
+            fontFamily: 'ChangaOne_400Regular',
+          },
+          drawerLabelStyle: {
+            fontFamily: 'Barlow_400Regular', 
+            fontWeight: 'bold'
+          }
+        }}
+        >
         <Drawer.Screen 
           name="Main" 
           component={HomeStack} 
-          options={{ title: 'Ekran główny' }} 
+          options={{ 
+            title: 'Ekran główny',
+            popToTopOnBlur: true,
+            drawerLabelStyle: {
+                  fontFamily: 'Barlow_400Regular',
+            },
+            headerTitleStyle: {
+              fontFamily: 'ChangaOne_400Regular',
+            },
+          }} 
         />
         <Drawer.Screen 
           name="Results" 
           component={ResultsScreen} 
-          options={{ title: 'Wyniki' }} 
+          options={{ 
+            title: 'Wyniki',
+            drawerLabelStyle: {
+              fontFamily: 'Barlow_400Regular',
+            },
+            headerTitleStyle: {
+              fontFamily: 'ChangaOne_400Regular',
+            },
+          
+          }} 
         />
       </Drawer.Navigator>
     </NavigationContainer>

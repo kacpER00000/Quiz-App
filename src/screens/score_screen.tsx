@@ -88,24 +88,26 @@ const styles = StyleSheet.create({
     },
     score: {
         fontSize: 50,
-        fontWeight: 'bold',
         color: '#1E293B',
+        fontFamily: 'ChangaOne_400Regular',
     },
     testName: {
         fontSize: 13,
         fontWeight: '400',
+        fontFamily: 'Barlow_400Regular'
     },
     errorText: {
         fontSize: 13,
-        fontWeight: '400',
-        color: 'red'
+        color: '#9d0000',
+        fontFamily: 'Barlow_400Regular'
     },
     nicknameInput: {
         width: '90%',
         borderWidth: 1,
         borderRadius: 10,
         paddingHorizontal: 10,
-        padding: 5
+        padding: 5,
+        fontFamily: 'Barlow_400Regular'
     },
     nicknameIncorrect: {
         borderColor: 'red'
@@ -119,9 +121,11 @@ const styles = StyleSheet.create({
     },
     saveResultText: {
         color: 'white',
-        fontWeight: 'bold'
+        fontWeight: 'bold',
+        fontFamily: 'Barlow_400Regular'
     },
     returnText: {
-        color: '#217788'
+        color: '#217788',
+        fontFamily: 'Barlow_400Regular'
     }
 })

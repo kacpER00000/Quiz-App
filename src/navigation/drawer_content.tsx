@@ -9,11 +9,14 @@ export default function DrawerContent(props: DrawerContentComponentProps){
                 <DrawerItem
                     key={test.id}
                     label={test.name}
-                    onPress={() => 
+                    labelStyle={{ fontFamily: 'Barlow_400Regular'}}
+                    onPress={() => {
                         props.navigation.navigate('Main', {
                             screen: 'Quiz',
                             params: {testId: test.id}
                         })
+                        props.navigation.closeDrawer();
+                    }
                     }
                 >
                 </DrawerItem>

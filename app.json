@@ -21,10 +21,11 @@
           "resizeMode": "contain",
           "backgroundColor": "#fff"
         }
-      ]
+      ],
+      "expo-font"
     ],
     "android": {
-        "adaptiveIcon": {
+      "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/quiz-app-icon.jpeg",
         "backgroundImage": "./assets/android-icon-background.png",

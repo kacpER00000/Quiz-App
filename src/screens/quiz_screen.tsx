@@ -24,6 +24,12 @@ const QuizScreen = ({ route }: Props) => {
     const [remaining, setReamining] = useState(test?.tasks[0].duration);
 
     useEffect(() => {
+        setCurrentQuestion(0);
+        setPoints(0);
+        setReamining(test.tasks[0].duration);
+    }, [route.params.testId]);
+
+    useEffect(() => {
         const timer = setInterval(() => {
             setReamining((left) => (left <= 0 ? 0 : left - 1));
         }, 1000);
@@ -58,7 +64,7 @@ const QuizScreen = ({ route }: Props) => {
     };
 
     return (
-        <View style={styles.container}>
+        <View style={styles.container} key={route.params.testId}>
             <View style={styles.headerRow}>
                 <Text style={styles.metaText}>
                     {test.name} · {currentQuestion + 1} z {test.numberOfTasks}
@@ -104,6 +110,7 @@ const styles = StyleSheet.create({
     emptyText: {
         fontSize: 16,
         color: '#64748B',
+        fontFamily: 'Barlow_400Regular'
     },
     headerRow: {
         flexDirection: 'row',
@@ -114,7 +121,7 @@ const styles = StyleSheet.create({
     metaText: {
         fontSize: 13,
         color: '#64748B',
-        fontWeight: '400',
+        fontFamily: 'Barlow_400Regular'
     },
     questionContainer: {
         marginBottom: 24,
@@ -123,7 +130,7 @@ const styles = StyleSheet.create({
         fontSize: 20,
         lineHeight: 28,
         color: '#1E293B',
-        fontWeight: '500',
+        fontFamily: 'ChangaOne_400Regular',
     },
     answersContainer: {
         gap: 12,
@@ -140,6 +147,7 @@ const styles = StyleSheet.create({
         fontSize: 16,
         color: '#1E293B',
         fontWeight: '400',
+        fontFamily: 'Barlow_400Regular'
     },
 });
 

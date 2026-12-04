@@ -15,7 +15,7 @@ export default function DrawerContent(props: DrawerContentComponentProps){
                             screen: 'Quiz',
                             params: {testId: test.id}
                         })
-                        props.navigation.closeDrawer();
+                        props.navigation.closeDrawer();3
                     }
                     }
                 >

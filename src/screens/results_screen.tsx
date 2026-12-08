@@ -1,55 +1,42 @@
-import { View, Text, StyleSheet, FlatList, RefreshControl, ActivityIndicator } from "react-native"
-import { useEffect, useState } from "react";
-import { Result } from "../data/results";
+import { View, Text, StyleSheet, FlatList, RefreshControl, ActivityIndicator, Pressable } from "react-native"
 import ResultRow from "../components/result_row";
 import { request } from "../api/client";
 import { toResultList } from "../api/adapters";
+import { useRemote } from "../api/use_remote";
 
 const ResultsScreen = () => {
-    const [results, setResults] = useState<Result[]>([]);
-    const [refreshing, setRefreshing] = useState(false);
-    const [loading, setLoading] = useState(true);
-
-    useEffect(() => {
+    const { data, loading, error, reload } = useRemote(() =>
         request(`${process.env.EXPO_PUBLIC_API_URL}/results?last=20`)
             .then(res => res.json())
             .then(toResultList)
-            .then(setResults)
-            .catch(err => 
-                console.log(err)
-            )
-            .finally(() => 
-                setLoading(false)
-            );
-    }, []);
+    );
 
-    const refresh = () => {
-        setRefreshing(true);
-        request(`${process.env.EXPO_PUBLIC_API_URL}/results?last=20`)
-            .then(res => res.json())
-            .then(toResultList)
-            .then(setResults)
-            .catch(err => 
-                console.log(err)
-            )
-            .finally(() => 
-                setRefreshing(false)
-            );
+    if (loading && data === null) {
+        return (
+            <View style={styles.emptyContainer}>
+                <ActivityIndicator/>
+            </View>
+        );
     }
 
-    if(loading){
-        <View style={styles.emptyContainer}>
-            <ActivityIndicator/>
-        </View>
+    if (error && data === null) {
+        return (
+            <View style={styles.emptyContainer}>
+                <Text style={styles.errorText}>{error}</Text>
+                <Pressable style={styles.retryButton} onPress={reload}>
+                    <Text style={styles.retryText}>Spróbuj ponownie</Text>
+                </Pressable>
+            </View>
+        );
     }
 
     return(
         <View style={styles.container}>
             <FlatList
-                data={results}
+                data={data ?? []}
                 keyExtractor={(item) => item.id}
                 refreshControl={
-                    <RefreshControl refreshing={refreshing} onRefresh={refresh}/>
+                    <RefreshControl refreshing={loading && data !== null} onRefresh={reload}/>
                 }
                 ListEmptyComponent={
                     <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
@@ -72,6 +59,23 @@ const styles = StyleSheet.create({
         backgroundColor: '#FFFFFF',
         justifyContent: 'center',
         alignItems: 'center',
+        padding: 20,
+        gap: 12,
+    },
+    errorText: {
+        color: '#9d0000',
+        fontFamily: 'Barlow_400Regular',
+        textAlign: 'center',
+    },
+    retryButton: {
+        backgroundColor: '#0c1244',
+        paddingVertical: 10,
+        paddingHorizontal: 16,
+        borderRadius: 8,
+    },
+    retryText: {
+        color: 'white',
+        fontFamily: 'Barlow_400Regular',
     },
 })
 

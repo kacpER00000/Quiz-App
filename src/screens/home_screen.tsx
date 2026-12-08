@@ -1,15 +1,17 @@
 import { useNavigation } from "@react-navigation/native";
 import { HomeNavigation } from "../navigation/types";
-import { StyleSheet, View,Text, Pressable } from "react-native";
-import { TESTS, TestSummary } from "../data/tests";
+import { StyleSheet, View,Text, Pressable, ActivityIndicator } from "react-native";
+import { TestSummary } from "../data/tests";
+import { useTests } from "../provider/test_provider";
 
 const HomeScreen = () => {
     const navigation = useNavigation<HomeNavigation>();
-
+    const context = useTests();
+    
     return(
         <View style={styles.container}>
             <View style={styles.cards}>
-                {TESTS.map( (test: TestSummary, index: number) => 
+                {context?.tests?.map( (test: TestSummary, index: number) => 
                     <Pressable style={styles.quizCard} key={index} onPress={() => navigation.navigate('Quiz', {testId: test.id})}>
                         <Text style={styles.testName}>{test.name}</Text>
                         <Text style={styles.cardContent}>{test.description}</Text>

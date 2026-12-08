@@ -1,3 +1,4 @@
+import type { Result } from "../data/results";
 import type { Answer, Task } from "../data/tasks";
 import type { TestSummary } from "../data/tests";
 
@@ -101,6 +102,12 @@ export function toTaskList(raws: unknown[]): Task[] {
     }).filter(t => t !== null);
 }
 
+export function toTasks(raw: unknown): Task[] {
+    if(!isObject(raw)) { throw new ShapeError("A test has be an object."); }
+    const rawObj = Object(raw);
+    return toTaskList(array(raw,"tasks"));
+}
+
 export function toTestList(raws: unknown[]): TestSummary[] {
     return raws.map(raw => {
         try {
@@ -109,4 +116,27 @@ export function toTestList(raws: unknown[]): TestSummary[] {
             return null;
         }
     }).filter(t => t !== null);
+}
+
+export function toResult(raw: unknown): Result {
+    if(!isObject(raw)) { throw new ShapeError("A test has be an object."); }
+    const rawObj = Object(raw);
+    return {
+        nick: str(raw, "nick"),
+        score: num(raw, 0, "score"),
+        total: num(raw, 5, "total"),
+        type: str(raw, "type"),
+        createdOn: str(raw, "createdOn"),
+        id: str(raw, "id")
+    }
+}
+
+export function toResultList(raws: unknown[]): Result[] {
+    return raws.map(raw => {
+        try{
+            return toResult(raw)
+        } catch {
+            return null;
+        }
+    }).filter(r => r !== null);
 }

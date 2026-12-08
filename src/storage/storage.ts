@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Result } from "../data/results";
+import { Result, SaveResult } from "../data/results";
 
 export async function getJSON<T>(key: string): Promise<T | null> {
     const raw = await AsyncStorage.getItem(key);
@@ -16,8 +16,8 @@ export async function setJSON(key: string, value: unknown): Promise<void> {
     await AsyncStorage.setItem(key, JSON.stringify(value));
 }
 
-export async function saveQuizResult(newResult: Result): Promise<void> {
-  const existing = await getJSON<Result[]>('quiz.results') || [];
+export async function saveQuizResult(newResult: SaveResult): Promise<void> {
+  const existing = await getJSON<SaveResult[]>('quiz.results') || [];
   existing.push(newResult);
   await setJSON('quiz.results', existing);
 }

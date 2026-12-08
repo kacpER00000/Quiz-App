@@ -11,7 +11,16 @@ const HomeScreen = () => {
     return(
         <View style={styles.container}>
             <View style={styles.cards}>
-                {context?.tests?.map( (test: TestSummary, index: number) => 
+                {context?.loading && <ActivityIndicator />}
+                {!context?.loading && context?.error && (
+                    <View style={styles.errorContainer}>
+                        <Text style={styles.errorText}>{context.error}</Text>
+                        <Pressable style={styles.retryButton} onPress={context.reload}>
+                            <Text style={styles.resultsText}>Spróbuj ponownie</Text>
+                        </Pressable>
+                    </View>
+                )}
+                {!context?.loading && !context?.error && context?.tests?.map( (test: TestSummary, index: number) => 
                     <Pressable style={styles.quizCard} key={index} onPress={() => navigation.navigate('Quiz', {testId: test.id})}>
                         <Text style={styles.testName}>{test.name}</Text>
                         <Text style={styles.cardContent}>{test.description}</Text>
@@ -63,6 +72,22 @@ const styles = StyleSheet.create({
     resultsText: {
         color: 'white',
         fontFamily: 'Barlow_400Regular'
+    },
+    errorContainer: {
+        alignItems: 'center',
+        gap: 12,
+        paddingVertical: 20,
+    },
+    errorText: {
+        color: '#9d0000',
+        fontFamily: 'Barlow_400Regular',
+        textAlign: 'center',
+    },
+    retryButton: {
+        backgroundColor: '#0c1244',
+        paddingVertical: 10,
+        paddingHorizontal: 16,
+        borderRadius: 8,
     }
 })
 

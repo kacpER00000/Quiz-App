@@ -1,6 +1,6 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { HomeNavigation, HomeStackParamList } from "../navigation/types"
-import { StyleSheet, View, Text, Pressable, TextInput } from "react-native";
+import { StyleSheet, View, Text, Pressable, TextInput, ToastAndroid } from "react-native";
 import { TestSummary } from "../data/tests";
 import { useState } from "react";
 import { useNavigation } from "@react-navigation/native";
@@ -42,12 +42,16 @@ const ScoreScreen = ({route}: Props) => {
             total: total,
             type: test.name,
         };
-        await request(`${process.env.EXPO_PUBLIC_API_URL}/result`, {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify(result)
-        });
-        navigation.replace('Home');
+        try{
+            await request(`${process.env.EXPO_PUBLIC_API_URL}/result`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(result)
+            });
+            navigation.replace('Home');
+        } catch {
+            ToastAndroid.show('Nie udało się zapisać twojego wyniku. Sprawdź łączność z internetem', ToastAndroid.SHORT);
+        }
     }
     
     return(

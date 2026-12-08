@@ -9,6 +9,7 @@ export default function DrawerContent(props: DrawerContentComponentProps){
     return(
         <DrawerContentScrollView {...props}>
             <DrawerItemList {...props}/>
+            {context?.loading && <ActivityIndicator />}
             {context?.tests?.map((test: TestSummary) => 
                 <DrawerItem
                     key={test.id}

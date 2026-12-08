@@ -1,25 +1,46 @@
-import { View, Text, StyleSheet, FlatList, RefreshControl } from "react-native"
-import { getAllQuizResults } from "../storage/storage";
+import { View, Text, StyleSheet, FlatList, RefreshControl, ActivityIndicator } from "react-native"
 import { useEffect, useState } from "react";
 import { Result } from "../data/results";
 import ResultRow from "../components/result_row";
+import { request } from "../api/client";
+import { toResultList } from "../api/adapters";
 
 const ResultsScreen = () => {
     const [results, setResults] = useState<Result[]>([]);
     const [refreshing, setRefreshing] = useState(false);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        getAllQuizResults().then(setResults);
+        request(`${process.env.EXPO_PUBLIC_API_URL}/results?last=20`)
+            .then(res => res.json())
+            .then(toResultList)
+            .then(setResults)
+            .catch(err => 
+                console.log(err)
+            )
+            .finally(() => 
+                setLoading(false)
+            );
     }, []);
 
-    const refresh = async () => {
-        setRefreshing(prev => true);
-        try{
-            const newResults: Result[] = await getAllQuizResults();
-            setResults(prev => newResults);
-        } finally {
-            setRefreshing(false);
-        }
+    const refresh = () => {
+        setRefreshing(true);
+        request(`${process.env.EXPO_PUBLIC_API_URL}/results?last=20`)
+            .then(res => res.json())
+            .then(toResultList)
+            .then(setResults)
+            .catch(err => 
+                console.log(err)
+            )
+            .finally(() => 
+                setRefreshing(false)
+            );
+    }
+
+    if(loading){
+        <View style={styles.emptyContainer}>
+            <ActivityIndicator/>
+        </View>
     }
 
     return(
@@ -45,7 +66,13 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         padding: 20,
-    }
+    },
+    emptyContainer: {
+        flex: 1,
+        backgroundColor: '#FFFFFF',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
 })
 
 export default ResultsScreen;

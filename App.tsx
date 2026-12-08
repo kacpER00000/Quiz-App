@@ -9,6 +9,7 @@ import * as SplashScreen from 'expo-splash-screen'
 import { Barlow_400Regular, useFonts } from '@expo-google-fonts/barlow';
 import { ChangaOne_400Regular } from '@expo-google-fonts/changa-one';
 import { ActivityIndicator } from 'react-native';
+import { TestsProvider } from './src/provider/test_provider';
 
 SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({duration: 400, fade: true});
@@ -44,7 +45,12 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <SafeAreaView style={{flex: 1}} edges={['top','bottom','left','right']}>
-        {accepted ? <RootNavigator/> : <Terms onAccept={accept} />}
+        {accepted ? 
+          <TestsProvider>
+            <RootNavigator/> 
+          </TestsProvider>
+          : 
+          <Terms onAccept={accept} />}
       </SafeAreaView>
     </SafeAreaProvider>
   )

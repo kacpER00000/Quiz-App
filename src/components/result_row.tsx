@@ -13,7 +13,7 @@ const ResultRow = ({result}: ResultRowProps) => {
                     {result.nick}
                 </Text>
                 <Text style={styles.testInfo}>
-                    {result.type} &middot; {result.date}
+                    {result.type} &middot; {result.createdOn}
                 </Text>
             </View>
             <Text style={styles.score}>{result.score} / {result.total}</Text>
@@ -28,13 +28,15 @@ const styles = StyleSheet.create({
         flex:1,
         flexDirection: 'row',
         justifyContent: 'space-between',
+        gap:12, 
         padding: 20,
         marginBottom: 10,
         backgroundColor: 'white',
         borderRadius: 10
     },
     resultInfo: {
-        gap:3
+        gap:3,
+        flex:1
     },
     nameText: {
         fontSize: 20,
@@ -43,7 +45,7 @@ const styles = StyleSheet.create({
     },
     testInfo: {
         fontSize: 12,
-        fontFamily: 'Barlow_400Regular'
+        fontFamily: 'Barlow_400Regular',
     },
     score: {
         fontSize: 30,

@@ -4,6 +4,8 @@ import {
     ShapeError,
     toAnswerList,
     toAnswerSummary,
+    toResult,
+    toResultList,
     toTaskList,
     toTaskSummary,
     toTestList,
@@ -173,4 +175,116 @@ test('toTaskList filters out broken entries', () => {
     assert.equal(list[0].question, 'Q1');
     assert.equal(list[1].question, 'Q2');
     assert.equal(list[1].duration, 30);
+})
+
+test('toResult maps valid result', () => {
+    const result = toResult({
+        nick: 'Jan',
+        score: 8,
+        total: 10,
+        type: 'historia',
+        createdOn: '2026-01-01T12:00:00Z',
+        id: 'res-1'
+    });
+    assert.deepEqual(result, {
+        nick: 'Jan',
+        score: 8,
+        total: 10,
+        type: 'historia',
+        createdOn: '2026-01-01T12:00:00Z',
+        id: 'res-1'
+    });
+})
+
+test('toResult sets default score (0) and total (5) when missing or not a number', () => {
+    const resultMissing = toResult({
+        nick: 'Jan',
+        type: 'historia',
+        createdOn: '2026-01-01T12:00:00Z',
+        id: 'res-1'
+    });
+    assert.equal(resultMissing.score, 0);
+    assert.equal(resultMissing.total, 5);
+
+    const resultWrongType = toResult({
+        nick: 'Jan',
+        score: '8',
+        total: '10',
+        type: 'historia',
+        createdOn: '2026-01-01T12:00:00Z',
+        id: 'res-1'
+    });
+    assert.equal(resultWrongType.score, 0);
+    assert.equal(resultWrongType.total, 5);
+})
+
+test('toResult throws ShapeError when input is not an object', () => {
+    assert.throws(() => toResult(null), ShapeError);
+    assert.throws(() => toResult('result'), ShapeError);
+})
+
+test('toResult throws ShapeError when required string fields are missing or not a string', () => {
+    const base = {
+        nick: 'Jan',
+        score: 4,
+        total: 5,
+        type: 'historia',
+        createdOn: '2026-01-01T12:00:00Z',
+        id: 'res-1'
+    };
+
+    assert.throws(() => toResult({ ...base, nick: undefined }), ShapeError);
+    assert.throws(() => toResult({ ...base, nick: 123 }), ShapeError);
+
+    assert.throws(() => toResult({ ...base, type: undefined }), ShapeError);
+    assert.throws(() => toResult({ ...base, type: 123 }), ShapeError);
+
+    assert.throws(() => toResult({ ...base, createdOn: undefined }), ShapeError);
+    assert.throws(() => toResult({ ...base, createdOn: 123 }), ShapeError);
+
+    assert.throws(() => toResult({ ...base, id: undefined }), ShapeError);
+    assert.throws(() => toResult({ ...base, id: 123 }), ShapeError);
+})
+
+test('toResultList filters out broken entries', () => {
+    const list = toResultList([
+        {
+            nick: 'Jan',
+            score: 8,
+            total: 10,
+            type: 'historia',
+            createdOn: '2026-01-01T12:00:00Z',
+            id: 'res-1'
+        },
+        {
+            nick: 'Broken without id',
+            type: 'historia',
+            createdOn: '2026-01-01T12:00:00Z'
+        },
+        null,
+        {
+            nick: 'Anna',
+            type: 'geografia',
+            createdOn: '2026-01-02T12:00:00Z',
+            id: 'res-2'
+        }
+    ]);
+    assert.deepEqual(list, [
+        {
+            nick: 'Jan',
+            score: 8,
+            total: 10,
+            type: 'historia',
+            createdOn: '2026-01-01T12:00:00Z',
+            id: 'res-1'
+        },
+        {
+            nick: 'Anna',
+            score: 0,
+            total: 5,
+            type: 'geografia',
+            createdOn: '2026-01-02T12:00:00Z',
+            id: 'res-2'
+        }
+    ]);
 })

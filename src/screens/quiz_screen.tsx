@@ -1,15 +1,72 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { findTest, TestSummary } from "../data/tests";
+import { TestSummary } from "../data/tests";
 import { HomeNavigation, HomeStackParamList } from "../navigation/types";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from "react-native";
 import { useEffect, useState } from "react";
 import { useNavigation } from "@react-navigation/native";
+import { useTests } from "../provider/test_provider";
+import { Task } from "../data/tasks";
+import { request } from "../api/client";
+import { toTasks } from "../api/adapters";
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Quiz'>;
 
 const QuizScreen = ({ route }: Props) => {
-    const test: TestSummary | undefined = findTest(route.params.testId);
+    const context = useTests();
+    const test: TestSummary | undefined = context?.findTest(route.params.testId);
     const navigation = useNavigation<HomeNavigation>();
+
+    const [tasks, setTasks] = useState<Task[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [currentQuestion, setCurrentQuestion] = useState(0);
+    const [points, setPoints] = useState(0);
+    const [remaining, setRemaining] = useState(0);
+
+    useEffect(() => {
+        if (!test) return;
+
+        let isMounted = true;
+        setLoading(true);
+        setCurrentQuestion(0);
+        setPoints(0);
+
+        request(`${process.env.EXPO_PUBLIC_API_URL}/test/${test.id}`)
+            .then(res => res.json())
+            .then(toTasks)
+            .then(fetchedTasks => {
+                if (!isMounted) return;
+                setTasks(fetchedTasks);
+                if (fetchedTasks.length > 0) {
+                    setRemaining(fetchedTasks[0].duration);
+                }
+            })
+            .catch(err => {
+                console.error(err);
+            })
+            .finally(() => {
+                if (isMounted) setLoading(false);
+            });
+
+        return () => {
+            isMounted = false;
+        };
+    }, [test?.id]);
+
+    useEffect(() => {
+        if (loading || tasks.length === 0) return;
+
+        const timer = setInterval(() => {
+            setRemaining(left => (left <= 0 ? 0 : left - 1));
+        }, 1000);
+
+        return () => clearInterval(timer);
+    }, [currentQuestion, tasks, loading]);
+
+    useEffect(() => {
+        if (!loading && tasks.length > 0 && remaining === 0) {
+            nextQuestion();
+        }
+    }, [remaining, loading, tasks.length]);
 
     if (!test) {
         return (
@@ -19,67 +76,63 @@ const QuizScreen = ({ route }: Props) => {
         );
     }
 
-    const [currentQuestion, setCurrentQuestion] = useState(0);
-    const [points, setPoints] = useState(0);
-    const [remaining, setReamining] = useState(test?.tasks[0].duration);
+    if (loading) {
+        return (
+            <View style={styles.emptyContainer}>
+                <ActivityIndicator />
+            </View>
+        );
+    }
 
-    useEffect(() => {
-        setCurrentQuestion(0);
-        setPoints(0);
-        setReamining(test.tasks[0].duration);
-    }, [route.params.testId]);
+    if (tasks.length === 0) {
+        return (
+            <View style={styles.emptyContainer}>
+                <Text style={styles.emptyText}>Brak dostępnych pytań dla tego testu.</Text>
+            </View>
+        );
+    }
 
-    useEffect(() => {
-        const timer = setInterval(() => {
-            setReamining((left) => (left <= 0 ? 0 : left - 1));
-        }, 1000);
-
-        return () => clearInterval(timer);
-    }, [currentQuestion, test]);
-
-    useEffect(() => {
-        if (remaining === 0) {
-            nextQuestion();
-        }
-    }, [remaining]);
-
-    const checkAnswer = (answerIdx: number) => {
-        const currentPoints = test.tasks[currentQuestion].answers[answerIdx].isCorrect ? points + 1 : points;
-        setPoints(prev => currentPoints);
-        nextQuestion(currentPoints);
-    };
-
-    const nextQuestion = (currentPoints: number | undefined = undefined) => {
-        if (currentQuestion < test.numberOfTasks - 1) {
-            const nextQuestion = currentQuestion + 1;
-            setCurrentQuestion(prev => nextQuestion);
-            setReamining(test.tasks[nextQuestion].duration);
+    const nextQuestion = (updatedPoints?: number) => {
+        const finalPoints = updatedPoints ?? points;
+        if (currentQuestion < tasks.length - 1) {
+            const nextIdx = currentQuestion + 1;
+            setCurrentQuestion(nextIdx);
+            setRemaining(tasks[nextIdx].duration);
         } else {
             navigation.replace('Score', {
                 testId: test.id,
-                score: currentPoints ?? points,
-                total: test.numberOfTasks
+                score: finalPoints,
+                total: tasks.length
             });
         }
     };
+
+    const checkAnswer = (answerIdx: number) => {
+        const isCorrect = tasks[currentQuestion].answers[answerIdx]?.isCorrect;
+        const updatedPoints = isCorrect ? points + 1 : points;
+        setPoints(updatedPoints);
+        nextQuestion(updatedPoints);
+    };
+
+    const activeTask = tasks[currentQuestion];
 
     return (
         <View style={styles.container} key={route.params.testId}>
             <View style={styles.headerRow}>
                 <Text style={styles.metaText}>
-                    {test.name} · {currentQuestion + 1} z {test.numberOfTasks}
+                    {test.name} · {currentQuestion + 1} z {tasks.length}
                 </Text>
                 <Text style={styles.metaText}>{remaining} s</Text>
             </View>
 
             <View style={styles.questionContainer}>
                 <Text style={styles.questionText}>
-                    {test.tasks[currentQuestion].question}
+                    {activeTask.question}
                 </Text>
             </View>
 
             <View style={styles.answersContainer}>
-                {test.tasks[currentQuestion].answers.map((answer, idx) => (
+                {activeTask.answers.map((answer, idx) => (
                     <TouchableOpacity
                         key={idx}
                         style={styles.answerButton}

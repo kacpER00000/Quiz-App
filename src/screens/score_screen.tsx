@@ -1,12 +1,12 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { HomeNavigation, HomeStackParamList } from "../navigation/types"
 import { StyleSheet, View, Text, Pressable, TextInput } from "react-native";
-import { findTest, TestSummary } from "../data/tests";
+import { TestSummary } from "../data/tests";
 import { useState } from "react";
 import { useNavigation } from "@react-navigation/native";
-import { Result } from "../data/results";
-import { format } from "date-fns";
-import { saveQuizResult} from "../storage/storage";
+import { SaveResult } from "../data/results";
+import { useTests } from "../provider/test_provider";
+import { request } from "../api/client";
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Score'>;
 
@@ -15,7 +15,8 @@ const ScoreScreen = ({route}: Props) => {
     const [nickname, setNickname]=  useState("");
     const [error, setError] = useState(false);
     const {testId, score, total} = route.params;
-    const test: TestSummary | undefined = findTest(testId);
+    const context = useTests();
+    const test: TestSummary | undefined = context?.findTest(testId);
     
     if (!test) {
         return (
@@ -35,15 +36,17 @@ const ScoreScreen = ({route}: Props) => {
     }
 
     const saveResult = async () => {
-        const result: Result = {
-            id: Math.floor(Math.random() * 1000).toString(),
+        const result: SaveResult = {
             nick: nickname,
             score: score,
             total: total,
             type: test.name,
-            date: format(new Date(), 'yyyy-MM-dd')
         };
-        await saveQuizResult(result);
+        await request(`${process.env.EXPO_PUBLIC_API_URL}/result`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(result)
+        });
         navigation.replace('Home');
     }
     

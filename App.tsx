@@ -10,6 +10,8 @@ import { Barlow_400Regular, useFonts } from '@expo-google-fonts/barlow';
 import { ChangaOne_400Regular } from '@expo-google-fonts/changa-one';
 import { ActivityIndicator } from 'react-native';
 import { TestsProvider } from './src/provider/test_provider';
+import { SQLiteProvider } from 'expo-sqlite';
+import { initDatabase } from './src/db/database';
 
 SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({duration: 400, fade: true});
@@ -46,9 +48,11 @@ export default function App() {
     <SafeAreaProvider>
       <SafeAreaView style={{flex: 1}} edges={['top','bottom','left','right']}>
         {accepted ? 
-          <TestsProvider>
-            <RootNavigator/> 
-          </TestsProvider>
+          <SQLiteProvider databaseName='quiz.db' onInit={initDatabase}>
+            <TestsProvider>
+              <RootNavigator/> 
+            </TestsProvider>
+          </SQLiteProvider>
           : 
           <Terms onAccept={accept} />}
       </SafeAreaView>

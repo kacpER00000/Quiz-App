@@ -1,34 +1,45 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export type Remote<T> = {
-    data: T | null;
     loading: boolean;
     error: string | null;
-    reload: () => void
+    reload: () => Promise<T | undefined>
 }
 
 export function useRemote<T>(load: () => Promise<T>): Remote<T> {
     const loadRef = useRef(load);
     useEffect(() => { loadRef.current = load; })
 
-    const [data, setData] = useState<T | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    const reload = useCallback(async () => {
+    // const reload = useCallback(async () => {
+    //     setLoading(true);
+    //     setError(null);
+    //     try{
+    //         setData(await loadRef.current());
+    //     } catch (caught) {
+    //         console.warn(caught);
+    //         setError('Nie udało się pobrać danych. Sprawdź łączność z internetem');
+    //     } finally {
+    //         setLoading(false);
+    //     }
+    // },[])
+
+    const reload = async (): Promise<T | undefined> => {
         setLoading(true);
         setError(null);
         try{
-            setData(await loadRef.current());
-        } catch (caught) {
+            return await loadRef.current()
+        } catch(caught){
             console.warn(caught);
             setError('Nie udało się pobrać danych. Sprawdź łączność z internetem');
-        } finally {
+        } finally{
             setLoading(false);
         }
-    },[])
+    }
 
-    useEffect(() => { void reload(); }, [reload])
+    // useEffect(() => { void reload(); }, [reload])
 
-    return { data, loading, error, reload }
+    return { loading, error, reload }
 }

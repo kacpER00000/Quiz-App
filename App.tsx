@@ -28,7 +28,7 @@ export default function App() {
 
   useEffect(() => {
     hasAcceptedTerms()
-      .then((value) => setAccepted(value))
+      .then((value) => setAccepted(value ?? false))
       .catch(() => setAccepted(false))
   }, [accepted])
 

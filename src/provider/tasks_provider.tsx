@@ -1,7 +1,8 @@
-import { createContext, ReactNode, useCallback, useContext, useRef, useState } from "react";
+import { createContext, ReactNode, useCallback, useContext, useMemo, useRef, useState } from "react";
 import { useSQLiteContext } from "expo-sqlite";
 import { Task } from "../data/tasks";
 import { loadTasks as loadTasksFromDb } from "../db/database";
+import { shuffle } from "../utils/shuffle";
 
 type TasksProviderType = {
     tasks: Task[];
@@ -14,26 +15,28 @@ const TasksContext = createContext<TasksProviderType | undefined>(undefined);
 
 export const TasksProvider = ({ children }: { children: ReactNode }) => {
     const db = useSQLiteContext();
-    const [tasks, setTasks] = useState<Task[]>([]);
+    const [data, setData] = useState<Task[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const requestIdRef = useRef(0);
+    
+    const tasks = useMemo(() => shuffle(data ?? []), [data]);
 
     const loadTasks = useCallback(async (testId: string): Promise<void> => {
         const requestId = ++requestIdRef.current;
         setLoading(true);
         setError(null);
-        setTasks([]);
+        setData([]);
 
         try {
             const storedTasks = await loadTasksFromDb(db, testId);
             if (requestId === requestIdRef.current) {
-                setTasks(storedTasks);
+                setData(storedTasks);
             }
         } catch (caught) {
             console.warn(caught);
             if (requestId === requestIdRef.current) {
-                setTasks([]);
+                setData([]);
                 setError("Nie udało się wczytać pytań z bazy danych.");
             }
         } finally {

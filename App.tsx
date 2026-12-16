@@ -10,6 +10,7 @@ import { Barlow_400Regular, useFonts } from '@expo-google-fonts/barlow';
 import { ChangaOne_400Regular } from '@expo-google-fonts/changa-one';
 import { ActivityIndicator } from 'react-native';
 import { TestsProvider } from './src/provider/test_provider';
+import { TasksProvider } from './src/provider/tasks_provider';
 import { SQLiteProvider } from 'expo-sqlite';
 import { initDatabase } from './src/db/database';
 
@@ -50,7 +51,9 @@ export default function App() {
         {accepted ? 
           <SQLiteProvider databaseName='quiz.db' onInit={initDatabase}>
             <TestsProvider>
-              <RootNavigator/> 
+              <TasksProvider>
+                <RootNavigator/> 
+              </TasksProvider>
             </TestsProvider>
           </SQLiteProvider>
           : 

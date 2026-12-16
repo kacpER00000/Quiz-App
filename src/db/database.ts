@@ -1,6 +1,7 @@
 import * as SQLite from 'expo-sqlite';
 import { TestSummary } from '../data/tests';
 import { Task } from '../data/tasks';
+import { toTaskList, toTasks, toTestList } from '../api/adapters';
 
 
 export const initDatabase = async (db: SQLite.SQLiteDatabase): Promise<void> => {
@@ -34,6 +35,23 @@ export const saveTestsToCache = async (db: SQLite.SQLiteDatabase, tests: TestSum
     })
 }
 
+export const loadTests = async (db: SQLite.SQLiteDatabase): Promise<TestSummary[]> => {
+    const rawTests = await db.getAllAsync('SELECT * FROM tests');
+    return toTestList(rawTests);
+}
+
+export const readMeta = async (db: SQLite.SQLiteDatabase, key: string): Promise<string | null> => {
+    const row = await db.getFirstAsync<{ value: string }>('SELECT value FROM meta WHERE key = ?', key);
+    return row ? row.value : null;
+}
+
+export const writeMeta = async (db: SQLite.SQLiteDatabase, key: string, value: string): Promise<void> => {
+    await db.runAsync(
+        'INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)',
+        key, value
+    );
+}
+
 export const saveTasksToCache = async (
   db: SQLite.SQLiteDatabase,
   entries: { testId: string; tasks: Task[] }[]
@@ -49,3 +67,10 @@ export const saveTasksToCache = async (
     }
   });
 };
+
+export const loadTasks = async (db: SQLite.SQLiteDatabase, testId: string): Promise<Task[]> => {
+  const row = await db.getFirstAsync<{ payload: string }>('SELECT payload FROM tasks WHERE testId = ?', testId);
+  if (!row) return [];
+  const parsed: unknown = JSON.parse(row.payload);
+  return Array.isArray(parsed) ? toTaskList(parsed) : [];
+}

@@ -2,47 +2,36 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { TestSummary } from "../data/tests";
 import { HomeNavigation, HomeStackParamList } from "../navigation/types";
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from "react-native";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigation } from "@react-navigation/native";
 import { useTests } from "../provider/test_provider";
-import { request } from "../api/client";
-import { toTasks } from "../api/adapters";
-import { useRemote } from "../api/use_remote";
+import { useTasks } from "../provider/tasks_provider";
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Quiz'>;
 
 const QuizScreen = ({ route }: Props) => {
     const context = useTests();
+    const { tasks, loadTasks, loading, error } = useTasks();
     const testId = route.params.testId;
     const test: TestSummary | undefined = context?.findTest(testId);
     const navigation = useNavigation<HomeNavigation>();
-
-    const { data, loading, error, reload } = useRemote(() =>
-        request(`${process.env.EXPO_PUBLIC_API_URL}/test/${testId}`)
-            .then(res => res.json())
-            .then(toTasks)
-    );
-    const tasks = data ?? [];
 
     const [currentQuestion, setCurrentQuestion] = useState(0);
     const [points, setPoints] = useState(0);
     const [remaining, setRemaining] = useState<number | null>(null);
 
-    const prevTestIdRef = useRef(testId);
     useEffect(() => {
-        if (prevTestIdRef.current !== testId) {
-            prevTestIdRef.current = testId;
-            setRemaining(null);
-            reload();
-        }
-    }, [testId, reload]);
-
-    useEffect(() => {
-        if (!data) return;
         setCurrentQuestion(0);
         setPoints(0);
-        setRemaining(data.length > 0 ? data[0].duration : null);
-    }, [data]);
+        setRemaining(null);
+        void loadTasks(testId);
+    }, [testId, loadTasks]);
+
+    useEffect(() => {
+        setCurrentQuestion(0);
+        setPoints(0);
+        setRemaining(tasks.length > 0 ? tasks[0].duration : null);
+    }, [tasks]);
 
     useEffect(() => {
         if (loading || tasks.length === 0) return;
@@ -80,7 +69,7 @@ const QuizScreen = ({ route }: Props) => {
         return (
             <View style={styles.emptyContainer}>
                 <Text style={styles.emptyText}>{error}</Text>
-                <TouchableOpacity style={styles.retryButton} onPress={reload}>
+                <TouchableOpacity style={styles.retryButton} onPress={() => void loadTasks(testId)}>
                     <Text style={styles.retryText}>Spróbuj ponownie</Text>
                 </TouchableOpacity>
             </View>
@@ -118,6 +107,9 @@ const QuizScreen = ({ route }: Props) => {
     };
 
     const activeTask = tasks[currentQuestion];
+    if (!activeTask) {
+        return null;
+    }
 
     return (
         <View style={styles.container} key={route.params.testId}>

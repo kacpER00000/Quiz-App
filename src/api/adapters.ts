@@ -140,3 +140,11 @@ export function toResultList(raws: unknown[]): Result[] {
         }
     }).filter(r => r !== null);
 }
+
+export function parseLastSync(raw: unknown): Date | null {
+    if(typeof raw === 'string') {
+        const parsed = new Date(raw);
+        return Number.isNaN(parsed.getTime()) ? null : parsed;
+    }
+    return null;
+}

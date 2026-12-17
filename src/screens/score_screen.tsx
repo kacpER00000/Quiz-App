@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useNavigation } from "@react-navigation/native";
 import { SaveResult } from "../data/results";
 import { useTests } from "../provider/test_provider";
-import { request } from "../api/client";
+import { useResults } from "../provider/results_provider";
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Score'>;
 
@@ -16,6 +16,7 @@ const ScoreScreen = ({route}: Props) => {
     const [error, setError] = useState(false);
     const {testId, score, total} = route.params;
     const context = useTests();
+    const { saveResult: saveResultToStore } = useResults();
     const test: TestSummary | undefined = context?.findTest(testId);
     
     if (!test) {
@@ -43,14 +44,10 @@ const ScoreScreen = ({route}: Props) => {
             type: test.name,
         };
         try{
-            await request(`${process.env.EXPO_PUBLIC_API_URL}/result`, {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify(result)
-            });
+            await saveResultToStore(result);
             navigation.replace('Home');
         } catch {
-            ToastAndroid.show('Nie udało się zapisać twojego wyniku. Sprawdź łączność z internetem', ToastAndroid.SHORT);
+            ToastAndroid.show('Nie udało się zapisać twojego wyniku.', ToastAndroid.SHORT);
         }
     }
     

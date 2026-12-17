@@ -3,13 +3,23 @@ import { HomeNavigation } from "../navigation/types";
 import { StyleSheet, View,Text, Pressable, ActivityIndicator } from "react-native";
 import { TestSummary } from "../data/tests";
 import { useTests } from "../provider/test_provider";
+import { useIsOnline } from "../api/network";
 
 const HomeScreen = () => {
     const navigation = useNavigation<HomeNavigation>();
     const context = useTests();
+    const isOnline = useIsOnline();
     
     return(
-        <View style={styles.container}>
+        <View style={styles.screen}>
+            {!isOnline && (
+                <View style={styles.offlineBanner}>
+                    <Text style={styles.offlineText}>
+                        Brak połączenia - testy pochodzą z pamięci urządzenia.
+                    </Text>
+                </View>
+            )}
+            <View style={styles.container}>
             <View style={styles.cards}>
                 {context?.loading && <ActivityIndicator />}
                 {!context?.loading && context?.error && (
@@ -31,11 +41,27 @@ const HomeScreen = () => {
             <Pressable style={styles.resultsButton} onPress={() => navigation.navigate('Results')}>
                 <Text style={styles.resultsText}>Wyniki</Text>
             </Pressable>
+            </View>
         </View>
     );
 }
 
 const styles = StyleSheet.create({
+    screen: {
+        flex: 1,
+    },
+    offlineBanner: {
+        backgroundColor: '#fdf6ec',
+        paddingVertical: 10,
+        paddingHorizontal: 16,
+        borderBottomWidth: 1,
+        borderBottomColor: '#f3e5cf',
+    },
+    offlineText: {
+        color: '#a66300',
+        fontFamily: 'Barlow_400Regular',
+        textAlign: 'center',
+    },
     container: {
         flex: 1,
         padding: 20,

@@ -1,7 +1,8 @@
 import * as SQLite from 'expo-sqlite';
 import { TestSummary } from '../data/tests';
 import { Task } from '../data/tasks';
-import { toTaskList, toTasks, toTestList } from '../api/adapters';
+import { Result } from '../data/results';
+import { toResultList, toTaskList, toTestList } from '../api/adapters';
 
 
 export const initDatabase = async (db: SQLite.SQLiteDatabase): Promise<void> => {
@@ -19,6 +20,14 @@ export const initDatabase = async (db: SQLite.SQLiteDatabase): Promise<void> => 
     CREATE TABLE IF NOT EXISTS meta (
       key TEXT PRIMARY KEY NOT NULL,
       value TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS results (
+      id TEXT PRIMARY KEY NOT NULL,
+      nick TEXT NOT NULL,
+      score INTEGER NOT NULL,
+      total INTEGER NOT NULL,
+      type TEXT NOT NULL,
+      createdOn TEXT NOT NULL
     );
   `);
 };
@@ -74,3 +83,36 @@ export const loadTasks = async (db: SQLite.SQLiteDatabase, testId: string): Prom
   const parsed: unknown = JSON.parse(row.payload);
   return Array.isArray(parsed) ? toTaskList(parsed) : [];
 }
+
+export const saveResultsToCache = async (db: SQLite.SQLiteDatabase, results: Result[]): Promise<void> => {
+  await db.withTransactionAsync(async () => {
+    for (const result of results) {
+      await db.runAsync(
+        'INSERT OR REPLACE INTO results (id, nick, score, total, type, createdOn) VALUES (?, ?, ?, ?, ?, ?)',
+        result.id,
+        result.nick,
+        result.score,
+        result.total,
+        result.type,
+        result.createdOn
+      );
+    }
+  });
+};
+
+export const saveResultToCache = async (db: SQLite.SQLiteDatabase, result: Result): Promise<void> => {
+  await db.runAsync(
+    'INSERT OR REPLACE INTO results (id, nick, score, total, type, createdOn) VALUES (?, ?, ?, ?, ?, ?)',
+    result.id,
+    result.nick,
+    result.score,
+    result.total,
+    result.type,
+    result.createdOn
+  );
+};
+
+export const loadResults = async (db: SQLite.SQLiteDatabase): Promise<Result[]> => {
+  const rawResults = await db.getAllAsync('SELECT * FROM results ORDER BY createdOn DESC');
+  return toResultList(rawResults);
+};

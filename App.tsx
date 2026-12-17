@@ -11,6 +11,7 @@ import { ChangaOne_400Regular } from '@expo-google-fonts/changa-one';
 import { ActivityIndicator } from 'react-native';
 import { TestsProvider } from './src/provider/test_provider';
 import { TasksProvider } from './src/provider/tasks_provider';
+import { ResultsProvider } from './src/provider/results_provider';
 import { SQLiteProvider } from 'expo-sqlite';
 import { initDatabase } from './src/db/database';
 
@@ -52,7 +53,9 @@ export default function App() {
           <SQLiteProvider databaseName='quiz.db' onInit={initDatabase}>
             <TestsProvider>
               <TasksProvider>
-                <RootNavigator/> 
+                <ResultsProvider>
+                  <RootNavigator/> 
+                </ResultsProvider>
               </TasksProvider>
             </TestsProvider>
           </SQLiteProvider>

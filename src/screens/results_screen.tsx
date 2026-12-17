@@ -1,17 +1,11 @@
 import { View, Text, StyleSheet, FlatList, RefreshControl, ActivityIndicator, Pressable } from "react-native"
 import ResultRow from "../components/result_row";
-import { request } from "../api/client";
-import { toResultList } from "../api/adapters";
-import { useRemote } from "../api/use_remote";
+import { useResults } from "../provider/results_provider";
 
 const ResultsScreen = () => {
-    const { data, loading, error, reload } = useRemote(() =>
-        request(`${process.env.EXPO_PUBLIC_API_URL}/results?last=20`)
-            .then(res => res.json())
-            .then(toResultList)
-    );
+    const { results, loading, error, reload } = useResults();
 
-    if (loading && data === null) {
+    if (loading && results === null) {
         return (
             <View style={styles.emptyContainer}>
                 <ActivityIndicator/>
@@ -19,7 +13,7 @@ const ResultsScreen = () => {
         );
     }
 
-    if (error && data === null) {
+    if (error && results === null) {
         return (
             <View style={styles.emptyContainer}>
                 <Text style={styles.errorText}>{error}</Text>
@@ -33,10 +27,10 @@ const ResultsScreen = () => {
     return(
         <View style={styles.container}>
             <FlatList
-                data={data ?? []}
+                data={results ?? []}
                 keyExtractor={(item) => item.id}
                 refreshControl={
-                    <RefreshControl refreshing={loading && data !== null} onRefresh={reload}/>
+                    <RefreshControl refreshing={loading && results !== null} onRefresh={reload}/>
                 }
                 ListEmptyComponent={
                     <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
